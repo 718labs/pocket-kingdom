@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>Pocket Kingdom — Draft, Place, Score</title>
+<meta name="description" content="Original client-only tile game. Draft 1 of 3 tiles, place it on your 5x5 kingdom, and score from neighbors. Daily kingdom, solo and pass-and-play, offline PWA."/>
+<meta name="theme-color" content="#0F172A"/>
+<link rel="icon" href="favicon.ico" sizes="any"/><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"/><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="src/styles/tokens.css?v=20261223-pk00001"/><link rel="stylesheet" href="src/styles/app.css?v=20261223-pk00001"/>
+<link rel="manifest" href="manifest.webmanifest"/><meta name="mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Pocket Kingdom"/>
+</head><body>
+<div class="app-shell">
+<header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true">♛</span><div><div class="brand-name">Pocket Kingdom</div><div class="brand-sub">Draft · Place · Score</div></div></div>
+<div class="topbar-actions"><button id="stats-btn" class="icon-btn" aria-label="Statistics">▦</button><button id="rules-btn" class="icon-btn" aria-label="How to play">?</button><button id="theme-btn" class="icon-btn" aria-label="Cycle theme">◐</button><button id="sound-btn" class="icon-btn" aria-label="Toggle sound">♪</button></div></header>
+
+<p class="explain"><strong>How it works:</strong> pick 1 of the 3 tiles below, then drag it onto your kingdom — or tap the tile, then tap a square. Tiles score from the neighbors touching them (up, down, left, right). The numbers on empty squares show exactly what you would score there.</p>
+
+<nav class="mode-bar" aria-label="Game mode">
+<button class="mode-btn" data-mode="guided">Guided first game</button><button class="mode-btn" data-mode="daily">Daily Kingdom</button><button class="mode-btn" data-mode="solo">Solo</button><button class="mode-btn" data-mode="pass">Pass &amp; Play</button>
+<label class="players-label" id="players-wrap" hidden>Players <select id="players-select"><option>2</option><option>3</option><option>4</option></select></label>
+</nav>
+
+<section class="decree" id="decree"></section>
+<section class="hud"><div class="hud-item"><span class="hud-label">Turn</span><span class="hud-value" id="hud-turn">1/25</span></div><div class="hud-item"><span class="hud-label">Player</span><span class="hud-value" id="hud-player">Player 1</span></div><div class="hud-item"><span class="hud-label">Score</span><span class="hud-value" id="hud-score">0</span></div><div class="hud-item"><span class="hud-label">Best</span><span class="hud-value" id="hud-best">0</span></div><div class="hud-item"><span class="hud-label">Daily streak</span><span class="hud-value" id="hud-streak">0</span></div></section>
+<div id="scoreboard" class="scoreboard"></div>
+
+<main class="board-wrap"><div id="board" class="board" role="grid" aria-label="Your 5 by 5 kingdom"></div>
+<div id="win-overlay" class="win-overlay" hidden><div class="win-card"><div class="win-title" id="win-title"></div><div class="win-detail" id="win-detail"></div><div class="win-actions"><button id="win-share" class="btn btn-ghost">Share result</button><button id="win-next" class="btn btn-primary">Play again</button></div></div></div></main>
+
+<p class="draft-label" id="draft-label">Choose 1 tile:</p>
+<section id="draft" class="draft" aria-label="Draft: choose one tile"></section>
+<p class="status-line" id="status-line" role="status"></p>
+<section class="controls"><button id="undo-btn" class="btn btn-ghost">Undo one</button><button id="new-btn" class="btn btn-primary">New game</button></section>
+
+<section class="rules-card"><h2>How to play</h2>
+<ol><li><strong>Draft:</strong> each turn you are offered 3 tiles. Choose 1.</li><li><strong>Place:</strong> drag it onto any empty square, or tap tile then tap square.</li><li><strong>Score:</strong> tiles score from orthogonal neighbors only — no diagonals. Preview numbers show the points before you commit, including boosts to neighbors already placed.</li><li><strong>Finish:</strong> 25 placements fill the kingdom. Earn the best title you can.</li></ol>
+<div id="tile-guide" class="tile-guide"></div>
+<p><strong>Royal Decree:</strong> one rule changes each full game (for example, Rivers score double). <strong>Daily Kingdom:</strong> everyone gets the same tile offers and decree that day. <strong>Pass &amp; Play:</strong> 2–4 players share one device; each builds their own kingdom from the same offers.</p>
+<h3>Install on your phone</h3><ul><li><strong>Android:</strong> tap Install app when it appears, or use your browser menu.</li><li><strong>iPhone/iPad (Safari):</strong> tap Share, then Add to Home Screen.</li><li><strong>Desktop Chrome/Edge:</strong> use the install icon in the address bar.</li><li>Installed, Pocket Kingdom opens full-screen, works offline, and stats stay on your device. Updates arrive automatically — no reinstall.</li></ul></section>
+</div>
+
+<div id="tutorial" class="tutorial" hidden><div class="tutorial-card" role="dialog" aria-modal="true" aria-labelledby="tut-title">
+<div class="tut-step" id="tut-step">Step 1 of 3</div><h2 id="tut-title"></h2><p id="tut-body"></p>
+<div class="tut-actions"><button id="tut-skip" class="btn btn-ghost">Skip</button><button id="tut-next" class="btn btn-primary">Next</button></div></div></div>
+
+<dialog id="rules-dialog" class="sheet"><h2>How to play</h2><div id="rules-body"></div><form method="dialog"><button class="btn btn-primary">Got it</button></form></dialog>
+<dialog id="stats-dialog" class="sheet"><h2>Statistics</h2><div id="stats-body"></div><form method="dialog"><button class="btn btn-primary">Close</button></form></dialog>
+<script type="module" src="src/app.js?v=20261223-pk00001"></script><script type="module" src="src/pwa.js?v=20261223-pk00001"></script>
+</body></html>
